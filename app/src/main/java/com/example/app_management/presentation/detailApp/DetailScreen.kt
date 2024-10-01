@@ -1,6 +1,5 @@
 package com.example.app_management.presentation.detailApp
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -18,41 +17,53 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import coil.compose.rememberImagePainter
-import com.example.app_management.R
-import com.example.app_management.ui.theme.Green40
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
-import javax.inject.Inject
+import com.example.app_management.presentation.detailApp.components.PermissionCheck
+import com.example.app_management.presentation.detailApp.components.SectionDetail
+import com.example.app_management.presentation.ui.theme.Green40
 
 @Composable
 fun DetailAppScreen(
     navController: NavController,
     detailViewModel: DetailViewModel = hiltViewModel()
 ) {
+    val appDetail by detailViewModel.appDetail.collectAsState()
+
+    val analysisUsage by detailViewModel.analysisUsage.collectAsState()
+
+    val analysisPermissions by detailViewModel.analysisPermissions.collectAsState()
+
+    val showDialog by detailViewModel.showDialog.collectAsState()
+
+    val appInfo by detailViewModel.appInfo.collectAsState()
+
+    DialogAddAppInfo(
+        showDialog,
+        appInfo,
+        { detailViewModel.updateDescription(it) },
+        { detailViewModel.updateShowDialog() },
+        { detailViewModel.insertAppInfo(it) }
+    )
+
     Scaffold(
         modifier = Modifier.fillMaxSize()
     ) { innerPadding ->
@@ -68,7 +79,7 @@ fun DetailAppScreen(
                 ) {
                     Image(
                         painter = rememberImagePainter(
-                            data = R.drawable.profiler
+                            data = appDetail?.image,
                         ),
                         contentDescription = "App Icon",
                         modifier = Modifier
@@ -89,29 +100,23 @@ fun DetailAppScreen(
                         ) {
                             Text(
                                 style = MaterialTheme.typography.titleLarge,
-                                text = "App de aqui",
+                                text = appDetail?.name ?: "Cargando ...",
                                 color = Color.White
                             )
                             Spacer(modifier = Modifier.height(5.dp))
                             Text(
                                 style = MaterialTheme.typography.titleSmall,
-                                text = "Game",
+                                text = appDetail?.category ?: "Cargando ...",
                                 modifier = Modifier
                                     .background(color = Green40, shape = RoundedCornerShape(10.dp))
-                                    .padding(5.dp)
+                                    .padding(5.dp),
+                                color = Color.Black
                             )
                         }
                     }
-                    IconButton(onClick = {}) {
+                    IconButton(onClick = { detailViewModel.updateShowDialog() }) {
                         Icon(
                             imageVector = Icons.Filled.Edit,
-                            contentDescription = "Search",
-                            tint = Color.White
-                        )
-                    }
-                    IconButton(onClick = {}) {
-                        Icon(
-                            imageVector = Icons.Filled.ArrowForward,
                             contentDescription = "Search",
                             tint = Color.White
                         )
@@ -132,7 +137,7 @@ fun DetailAppScreen(
                     )
                     Spacer(modifier = Modifier.height(5.dp))
                     Text(
-                        "Esta es una aplicacion para alsdfasdfl lkasdjf aldkjfa asdlfkj",
+                        appDetail?.description ?: "Aun no cuenta con una descripcion",
                         color = Color.White,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -147,13 +152,13 @@ fun DetailAppScreen(
                 ) {
                     SectionDetail(
                         title = "Version App",
-                        data = "2.4.6v",
+                        data = appDetail?.version ?: "Cargando ...",
                         modifier = Modifier
                             .weight(0.3f)
                             .align(Alignment.CenterVertically)
                     )
                     Spacer(modifier = Modifier.weight(0.1f))
-                    Divider(
+                    VerticalDivider(
                         color = Color.Gray,
                         modifier = Modifier
                             .fillMaxHeight()
@@ -162,13 +167,13 @@ fun DetailAppScreen(
                     Spacer(modifier = Modifier.weight(0.1f))
                     SectionDetail(
                         title = "Nº de app",
-                        data = "128",
+                        data = appDetail?.versionCode?.toString() ?: "Cargando ...",
                         modifier = Modifier
                             .weight(0.3f)
                             .align(Alignment.CenterVertically)
                     )
                     Spacer(modifier = Modifier.weight(0.1f))
-                    Divider(
+                    VerticalDivider(
                         color = Color.Gray,
                         modifier = Modifier
                             .fillMaxHeight()
@@ -177,13 +182,13 @@ fun DetailAppScreen(
                     Spacer(modifier = Modifier.weight(0.1f))
                     SectionDetail(
                         title = "Del Sistema",
-                        data = "Si",
+                        data = appDetail?.isSystemApp?.toString() ?: "Cargando ...",
                         modifier = Modifier
                             .weight(0.3f)
                             .align(Alignment.CenterVertically)
                     )
                 }
-                Divider(
+                HorizontalDivider(
                     color = Color.Gray,
                     thickness = 1.dp,
                     modifier = Modifier.padding(vertical = 10.dp, horizontal = 20.dp)
@@ -196,13 +201,13 @@ fun DetailAppScreen(
                 ) {
                     SectionDetail(
                         title = "Fecha de Instalacion",
-                        data = "12/12/2024",
+                        data = appDetail?.firstInstallTime ?: "Cargando ...",
                         modifier = Modifier
                             .weight(0.5f)
                             .align(Alignment.CenterVertically)
                     )
                     Spacer(modifier = Modifier.weight(0.1f))
-                    Divider(
+                    VerticalDivider(
                         color = Color.Gray,
                         modifier = Modifier
                             .fillMaxHeight()
@@ -211,7 +216,7 @@ fun DetailAppScreen(
                     Spacer(modifier = Modifier.weight(0.1f))
                     SectionDetail(
                         title = "Fecha de Actualizacion",
-                        data = "12/12/2024",
+                        data = appDetail?.lastUpdateTime ?: "Cargando ...",
                         modifier = Modifier
                             .weight(0.5f)
                             .align(Alignment.CenterVertically)
@@ -220,87 +225,45 @@ fun DetailAppScreen(
             }
 
             item {
-                Text(
-                    "Permisos de la App",
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 20.dp, top = 15.dp, bottom = 15.dp).fillMaxWidth()
-                )
+                Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+                    Text(
+                        "Esta aplicacion pesa: ${appDetail?.sizeApp} MB",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(modifier = Modifier.height(5.dp))
+                    Text(
+                        "Porcentaje de uso en los ultimos 7 dias: ${appDetail?.percentageUsage} %",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(modifier = Modifier.height(5.dp))
+                    Text(
+                        analysisUsage.first,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = analysisUsage.second
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        "Permisos de la App",
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(modifier = Modifier.height(5.dp))
+                    Text(
+                        analysisPermissions.first,
+                        color = analysisPermissions.second,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
             }
-            items(detailViewModel.listPermission) {
+            items(appDetail?.permissions ?: listOf()) {
                 PermissionCheck(
                     it.first,
                     it.second,
-                    modifier = Modifier.padding(start = 30.dp, top = 5.dp).fillMaxWidth()
+                    modifier = Modifier
+                        .padding(horizontal = 20.dp, vertical = 5.dp)
+                        .fillMaxWidth()
                 )
             }
-        }
-    }
-}
-
-@HiltViewModel
-class DetailViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle
-) : ViewModel() {
-    init {
-        savedStateHandle.get<String>("packageName")?.let { noteId ->
-            if(noteId != "") {
-                viewModelScope.launch {
-                    Log.e("quack 123", noteId)
-                }
-            }
-        }
-    }
-    val listPermission = listOf(
-        Pair("Camara", true),
-        Pair("Camara", false),
-        Pair("Camara", true),
-        Pair("Camara", true)
-    )
-}
-
-@Composable
-fun PermissionCheck(label: String, isChecked: Boolean, modifier: Modifier) {
-    val icon = if (isChecked) Icons.Filled.CheckCircle else Icons.Filled.Clear
-    Row(modifier) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = Color.White
-        )
-        Spacer(Modifier.width(10.dp))
-        Text(
-            label,
-            color = Color.White,
-        )
-    }
-}
-
-@Composable
-fun SectionDetail(modifier: Modifier, title: String, data: String) {
-    Row(
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.CenterVertically)
-        ) {
-            Text(
-                title,
-                color = Color.White,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.titleMedium
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                data,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-                color = Color.White,
-                style = MaterialTheme.typography.titleMedium
-            )
         }
     }
 }
