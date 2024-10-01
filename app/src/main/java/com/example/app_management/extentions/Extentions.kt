@@ -14,7 +14,7 @@ import android.os.Process.myUid
 import android.os.StatFs
 import android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS
 import android.widget.Toast
-import com.example.app_management.mappers.FORMAT_DOUBLE
+import com.example.app_management.domain.mappers.FORMAT_DOUBLE
 import java.util.Calendar
 
 fun PackageManager.getLaunchApps(): List<ApplicationInfo> {
@@ -104,10 +104,9 @@ fun List<UsageStats>.getAppUsagePercentages(
     packageName: String,
     totalForegroundTime: Long
 ): Double {
-    val appForegroundTime =
-        this.firstOrNull { it.packageName == packageName }?.totalTimeInForeground ?: 0L
+    val appForegroundTime = this.filter { it.packageName == packageName }.sumOf { it.totalTimeInForeground }
     val percentage = (appForegroundTime.toDouble() / totalForegroundTime.toDouble()) * 100
-    return percentage
+    return percentage.twoDecimals()
 }
 
 fun Context.getSecurityPercentages(packageName: String): Double {

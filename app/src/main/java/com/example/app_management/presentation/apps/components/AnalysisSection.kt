@@ -1,4 +1,4 @@
-package com.example.app_management.screens
+package com.example.app_management.presentation.apps.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -24,7 +24,11 @@ import com.example.app_management.ui.theme.PurpleGrey80
 import com.example.app_management.ui.theme.Yellow80
 
 @Composable
-fun AnalysisSection(analysisCallBack: (TypeAnalysis) -> Unit) {
+fun AnalysisSection(
+    analysisCallBack: (TypeAnalysis) -> Unit,
+    analysisDescription: String = "",
+    typeAnalysisSelected: TypeAnalysis
+) {
     Column(
         modifier = Modifier
             .padding(10.dp)
@@ -72,6 +76,9 @@ fun AnalysisSection(analysisCallBack: (TypeAnalysis) -> Unit) {
             ) {
                 Text("Memoria", style = MaterialTheme.typography.titleSmall)
             }
+            if (analysisDescription.isNotEmpty()) {
+                Text("asdfasdf")
+            }
         }
     }
 }
@@ -79,6 +86,5 @@ fun AnalysisSection(analysisCallBack: (TypeAnalysis) -> Unit) {
 enum class TypeAnalysis {
     Usage,
     Memory,
-    Security,
-    None
+    Security
 }
